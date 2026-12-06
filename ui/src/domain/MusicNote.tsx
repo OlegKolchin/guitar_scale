@@ -48,19 +48,45 @@ interface MusicNoteProps {
     onClick: () => void;
 }
 
+// The visible note: a pill that grows sideways with its label (name and degree side by side)
 const StyledAvatar = styled(Avatar)({
     backgroundColor: 'rgb(224,218,223)',
     color: 'white',
-    width: NOTE_DISPLAY.SIZE_RESPONSIVE,
-    height: NOTE_DISPLAY.SIZE_RESPONSIVE,
-    fontSize: NOTE_DISPLAY.FONT_SIZE_RESPONSIVE,
-    minWidth: `${NOTE_DISPLAY.MIN_SIZE_PX}px`,
-    minHeight: `${NOTE_DISPLAY.MIN_SIZE_PX}px`,
-    maxWidth: `${NOTE_DISPLAY.MAX_SIZE_PX}px`,
-    maxHeight: `${NOTE_DISPLAY.MAX_SIZE_PX}px`,
-    border: `${NOTE_DISPLAY.BORDER_WIDTH_PX}px solid ${NOTE_DISPLAY.BORDER_COLOR}`,
+    boxSizing: 'border-box',
+    width: 'auto',
+    height: `${NOTE_DISPLAY.HEIGHT_PX}px`,
+    minWidth: `${NOTE_DISPLAY.MIN_WIDTH_PX}px`,
+    borderRadius: `${NOTE_DISPLAY.BORDER_RADIUS_PX}px`,
+    padding: `0 ${NOTE_DISPLAY.PADDING_X_PX}px`,
+    fontSize: `${NOTE_DISPLAY.FONT_SIZE_PX}px`,
+    fontWeight: 'bold',
+    whiteSpace: 'nowrap',
+    border: NOTE_DISPLAY.BORDER,
     boxShadow: NOTE_DISPLAY.BOX_SHADOW,
 });
+
+// Invisible click target around the pill, at least MIN_TARGET_PX square, centred on the note's position
+const NoteTarget = styled('div')({
+    position: 'absolute',
+    transform: 'translate(-50%, -50%)',
+    minWidth: `${NOTE_DISPLAY.MIN_TARGET_PX}px`,
+    height: `${NOTE_DISPLAY.MIN_TARGET_PX}px`,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+});
+
+type NoteState = 'intervalDestination' | 'chordTone' | 'selected' | 'tonic' | 'reRoot' | 'scale';
+
+// Background (unchanged) and text colors per state, DESIGN.md "Note states"
+const NOTE_STATE_COLORS: Record<NoteState, { background: string; name: string; degree: string }> = {
+    intervalDestination: { background: '#3cee98', name: '#06301A', degree: '#06301A' },
+    chordTone: { background: '#9dbbff', name: '#0B1F4D', degree: '#0B1F4D' },
+    selected: { background: '#3ceedf', name: '#06302C', degree: '#06302C' },
+    tonic: { background: '#CBCE91FF', name: '#2F3110', degree: '#2F3110' },
+    reRoot: { background: '#F2EDD7FF', name: '#755139', degree: '#755139' },
+    scale: { background: 'rgb(224,218,223)', name: '#111111', degree: '#0B6B0B' },
+};
 
 // Menus are portalled out of the app, so they set the UI font themselves
 const StyledMenu = styled(Menu)(({ theme }) => ({
@@ -238,32 +264,24 @@ const MusicNote: React.FC<MusicNoteProps> = ({
         return null;
     }
 
-    const noteNameStyle =
-        (highlightCoreNote && noteName === defaultSettings.coreNoteName)
-            ? { color: 'white', fontWeight: 'bold' }
-            : noteName === chordRootNote
-                ? { color: '#755139FF', fontWeight: 'bold' }
-                : { color: 'black', fontWeight: 'bold' };
-
-    const noteScalePositionStyle =
-        (highlightCoreNote && noteName === defaultSettings.coreNoteName)
-            ? { color: 'white', fontWeight: 'bolder' }
-            : noteName === chordRootNote
-                ? { color: '#755139FF', fontWeight: 'bolder' }
-                : { color: 'green', fontWeight: 'bolder' };
-
-    const noteColor =
+    // First match wins; this is the order the backgrounds have always used
+    const noteState: NoteState =
         absolutePosition === intervalDestinationPos
-            ? '#3cee98'
+            ? 'intervalDestination'
             : isNoteInChord(absolutePosition)
-                ? '#9dbbff'
+                ? 'chordTone'
                 : absolutePosition === intervalRootPos
-                    ? '#3ceedf'
+                    ? 'selected'
                     : highlightCoreNote && noteName === defaultSettings.coreNoteName
-                        ? '#CBCE91FF'
+                        ? 'tonic'
                         : noteName === chordRootNote
-                            ? '#F2EDD7FF'
-                            : 'rgb(224,218,223)';
+                            ? 'reRoot'
+                            : 'scale';
+
+    const stateColors = NOTE_STATE_COLORS[noteState];
+    const noteColor = stateColors.background;
+    const noteNameStyle = { color: stateColors.name, fontWeight: 'bold' };
+    const noteScalePositionStyle = { color: stateColors.degree, fontWeight: 'bold' };
 
     const avatarContent = showScalePosition ? (
         <React.Fragment>
@@ -276,22 +294,15 @@ const MusicNote: React.FC<MusicNoteProps> = ({
 
     return (
         <React.Fragment>
-            <StyledAvatar
-                sx={{
-                    position: 'absolute',
-                    backgroundColor: noteColor,
-                    top: top,
-                    left: left,
-                    transform: 'translateX(-50%)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                }}
+            <NoteTarget
+                style={{ top: top, left: left }}
                 onClick={onClick}
                 onContextMenu={handleRightClick}
             >
-                {avatarContent}
-            </StyledAvatar>
+                <StyledAvatar sx={{ backgroundColor: noteColor }}>
+                    {avatarContent}
+                </StyledAvatar>
+            </NoteTarget>
 
             <StyledMenu
                 anchorEl={anchorEl}

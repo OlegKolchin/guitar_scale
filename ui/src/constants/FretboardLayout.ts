@@ -1,8 +1,8 @@
 // constants/fretboardLayout.ts
 
 /**
- * Layout constants for guitar fretboard positioning and sizing
- * All measurements are carefully calibrated for optimal visual appearance
+ * Layout constants for guitar fretboard positioning and sizing.
+ * Every number that positions or sizes a fretboard element lives here (DESIGN.md, "Fretboard").
  */
 
 // ============================================================================
@@ -11,43 +11,30 @@
 
 export const FRETBOARD_LAYOUT = {
     /**
-     * Vertical offset percentage for string positioning from top edge
-     * Ensures strings don't touch the top of the fretboard
+     * Height of one string's row. The board is numberOfStrings rows high and each string runs
+     * through the middle of its row.
      */
-    STRING_OFFSET_PERCENT: 6.6,
+    ROW_HEIGHT_PX: 46,
 
     /**
-     * Adjustment value for fine-tuning note positioning on strings
-     * Subtracts from string offset to center notes properly
+     * The board fills the page up to this width, centered
      */
-    NOTE_VERTICAL_ADJUSTMENT: 5,
+    MAX_WIDTH_PX: 1280,
 
     /**
-     * Additional offset in pixels for fret dot markers below the fretboard
+     * The board never gets narrower than this; below it the board's container scrolls horizontally
      */
-    FRET_DOT_OFFSET_ADDITION: 5,
+    MIN_WIDTH_PX: 900,
 
     /**
-     * Left margin spacing for the fretboard container
-     * Creates breathing room from the left edge
+     * Left margin before the first fret bar, inside the board
      */
     INITIAL_LEFT_MARGIN_PX: 9.5,
-
-    /**
-     * Horizontal offset percentage for open string note labels
-     * Negative value positions them to the left of the fretboard
-     */
-    OPEN_STRING_LEFT_OFFSET_PERCENT: -2,
 
     /**
      * Default number of frets to display on the fretboard
      */
     DEFAULT_NUMBER_OF_FRETS: 15,
-
-    /**
-     * Standard guitar tuning has 6 strings
-     */
-    STANDARD_TUNING_STRINGS: 6,
 } as const;
 
 // ============================================================================
@@ -55,18 +42,35 @@ export const FRETBOARD_LAYOUT = {
 // ============================================================================
 
 /**
- * Fret positions where numbers/dots should be displayed
- * Typically shows all frets from 1 to 15
+ * Fret positions where numbers should be displayed
  */
 export const STANDARD_FRET_MARKERS = [
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
 ] as const;
 
-/**
- * Traditional guitar fret markers (for future use)
- * Shows dots at: 3, 5, 7, 9, 12 (double dot), 15, 17, 19, 21 (double dot)
- */
-export const TRADITIONAL_FRET_MARKERS = [3, 5, 7, 9, 12, 15, 17, 19, 21] as const;
+// ============================================================================
+// OPEN-STRING LABELS AND FRET NUMBERS
+// ============================================================================
+
+export const FRET_LABELS = {
+    /** Circle size of the open-string labels to the left of the board */
+    OPEN_STRING_SIZE_PX: 28,
+
+    /** Gap between an open-string label and the board's left edge */
+    OPEN_STRING_GAP_PX: 10,
+
+    /** Circle size of the fret numbers under the board */
+    FRET_NUMBER_SIZE_PX: 26,
+
+    /** Gap between the board's bottom edge and the fret numbers */
+    FRET_NUMBER_GAP_PX: 12,
+
+    BACKGROUND_COLOR: '#147A6C',
+    TEXT_COLOR: 'white',
+    FONT_SIZE_PX: 12,
+    BORDER: '1px solid rgba(255, 255, 255, 0.2)',
+    BOX_SHADOW: '0 4px 8px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.19)',
+} as const;
 
 // ============================================================================
 // MUSIC NOTE DISPLAY
@@ -74,59 +78,23 @@ export const TRADITIONAL_FRET_MARKERS = [3, 5, 7, 9, 12, 15, 17, 19, 21] as cons
 
 export const NOTE_DISPLAY = {
     /**
-     * Responsive size for note circles
-     * Uses minimum of viewport width or height to maintain circular shape
+     * The note is a pill: fixed height, at least as wide as it is high, wider for long labels
+     * such as G#5♭
      */
-    SIZE_RESPONSIVE: 'min(2vw, 2vh)',
+    HEIGHT_PX: 32,
+    MIN_WIDTH_PX: 32,
+    BORDER_RADIUS_PX: 16,
+    PADDING_X_PX: 3,
+    FONT_SIZE_PX: 12,
 
     /**
-     * Minimum pixel size for note circles
-     * Ensures readability on small screens
+     * Smallest click target around a note. An invisible element of at least this size carries the
+     * note's click handlers; the pill sits in its middle.
      */
-    MIN_SIZE_PX: 19,
+    MIN_TARGET_PX: 44,
 
-    /**
-     * Maximum pixel size for note circles
-     * Prevents notes from becoming too large on big screens
-     */
-    MAX_SIZE_PX: 24,
-
-    /**
-     * Responsive font size for note text
-     * Clamps between min and max for readability across screen sizes
-     */
-    FONT_SIZE_RESPONSIVE: 'clamp(7px, 1.1vw, 10px)',
-
-    /**
-     * Minimum font size in pixels
-     */
-    MIN_FONT_SIZE_PX: 7,
-
-    /**
-     * Responsive/flexible font size as viewport percentage
-     */
-    RESPONSIVE_FONT_SIZE_VW: 1.1,
-
-    /**
-     * Maximum font size in pixels
-     */
-    MAX_FONT_SIZE_PX: 10,
-
-    /**
-     * Border width for note circles
-     */
-    BORDER_WIDTH_PX: 1,
-
-    /**
-     * Border color with transparency for subtle effect
-     */
-    BORDER_COLOR: 'rgba(255, 255, 255, 0.2)',
-
-    /**
-     * Box shadow for depth effect on notes
-     * Creates 3D appearance with two shadow layers
-     */
-    BOX_SHADOW: '0 4px 8px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.19)',
+    BORDER: '1px solid rgba(255, 255, 255, 0.4)',
+    BOX_SHADOW: '0 3px 6px rgba(0, 0, 0, 0.3)',
 } as const;
 
 // ============================================================================
@@ -180,12 +148,6 @@ export const STRING_STYLING = {
 
 export const GUITAR_NECK = {
     /**
-     * Multiplier for calculating neck height based on number of strings
-     * height = numberOfStrings × HEIGHT_PER_STRING_VH
-     */
-    HEIGHT_PER_STRING_VH: 3.7,
-
-    /**
      * Border radius for rounded neck corners
      */
     BORDER_RADIUS_PX: 8,
@@ -196,7 +158,7 @@ export const GUITAR_NECK = {
     BOX_SHADOW: '0px 4px 8px rgba(0, 0, 0, 0.2)',
 
     /**
-     * Top margin to position neck below controls
+     * Distance from the top buttons to the board
      */
     TOP_MARGIN_PX: 100,
 
@@ -206,21 +168,13 @@ export const GUITAR_NECK = {
     BACKGROUND_COLOR: 'salmon',
 
     /**
-     * Responsive width breakpoints
+     * Padding of the scroll container around the board. It holds what is drawn outside the board
+     * (open-string labels on the left, fret numbers below, the board's shadow), because a
+     * container that scrolls horizontally also clips vertically.
      */
-    WIDTH: {
-        XS: '90%',   // Extra small screens (mobile)
-        SM: '75%',   // Small screens (tablet portrait)
-        MD: '75%',   // Medium screens (tablet landscape)
-        LG: '70%',   // Large screens (laptop)
-        XL: '60%',   // Extra large screens (desktop)
-        XXL: '50%',  // Ultra-wide screens (>2000px)
-    },
-
-    /**
-     * Breakpoint for ultra-wide screens
-     */
-    ULTRA_WIDE_BREAKPOINT_PX: 2000,
+    CONTAINER_PADDING_TOP_PX: 8,
+    CONTAINER_PADDING_SIDE_PX: FRET_LABELS.OPEN_STRING_SIZE_PX + FRET_LABELS.OPEN_STRING_GAP_PX + 2,
+    CONTAINER_PADDING_BOTTOM_PX: FRET_LABELS.FRET_NUMBER_GAP_PX + FRET_LABELS.FRET_NUMBER_SIZE_PX + 4,
 } as const;
 
 // ============================================================================
@@ -228,22 +182,8 @@ export const GUITAR_NECK = {
 // ============================================================================
 
 /**
- * Calculate the total vertical offset for fret dot markers
- */
-export const getFretDotOffset = (): number => {
-    return FRETBOARD_LAYOUT.STRING_OFFSET_PERCENT + FRETBOARD_LAYOUT.FRET_DOT_OFFSET_ADDITION;
-};
-
-/**
- * Calculate the vertical offset for note positioning
- */
-export const getNoteVerticalOffset = (): number => {
-    return FRETBOARD_LAYOUT.STRING_OFFSET_PERCENT - FRETBOARD_LAYOUT.NOTE_VERTICAL_ADJUSTMENT;
-};
-
-/**
- * Calculate guitar neck height based on number of strings
+ * Guitar neck height in pixels for the given number of strings
  */
 export const calculateNeckHeight = (numberOfStrings: number): string => {
-    return `${numberOfStrings * GUITAR_NECK.HEIGHT_PER_STRING_VH}vh`;
+    return `${numberOfStrings * FRETBOARD_LAYOUT.ROW_HEIGHT_PX}px`;
 };

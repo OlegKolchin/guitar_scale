@@ -18,9 +18,7 @@ import {
 } from "../utils/FretboardCalculations";
 import {
     FRETBOARD_LAYOUT,
-    STANDARD_FRET_MARKERS,
-    getFretDotOffset,
-    getNoteVerticalOffset
+    STANDARD_FRET_MARKERS
 } from "../constants/FretboardLayout";
 
 export default function GuitarFretboard() {
@@ -49,9 +47,7 @@ export default function GuitarFretboard() {
     // Use constants instead of magic numbers
     const defNumberOfStrings = tuning!.length;
     const numberOfFrets = FRETBOARD_LAYOUT.DEFAULT_NUMBER_OF_FRETS;
-    const stringOffset = FRETBOARD_LAYOUT.STRING_OFFSET_PERCENT;
     const dotFrets = [...STANDARD_FRET_MARKERS];
-    const dotOffset = getFretDotOffset();
 
     console.log("defaultNumber of str:" + defNumberOfStrings);
 
@@ -81,7 +77,7 @@ export default function GuitarFretboard() {
                     key={`string-${stringIndex}`}
                     sx={{
                         position: 'absolute',
-                        top: calculateStringPosition(stringIndex, defNumberOfStrings, stringOffset),
+                        top: calculateStringPosition(stringIndex),
                         left: 0,
                         right: 0,
                         transform: 'translateY(-50%)',
@@ -98,9 +94,7 @@ export default function GuitarFretboard() {
                         const { top, left } = calculateNotePosition(
                             fret.stringNo,
                             fret.fretNo,
-                            defNumberOfStrings,
-                            numberOfFrets,
-                            stringOffset
+                            numberOfFrets
                         );
 
                         return (
@@ -119,7 +113,7 @@ export default function GuitarFretboard() {
 
             {/* Render Fret Dots (Numbers) */}
             {dotFrets.map(fret => {
-                const { top, left } = calculateFretDotPosition(fret, numberOfFrets, dotOffset);
+                const { top, left } = calculateFretDotPosition(fret, numberOfFrets);
 
                 return (
                     <FretDot
@@ -133,11 +127,7 @@ export default function GuitarFretboard() {
 
             {/* Render Open String Notes */}
             {tuning?.map((tuningItem, stringIndex) => {
-                const { top, left } = calculateOpenStringPosition(
-                    stringIndex,
-                    defNumberOfStrings,
-                    stringOffset
-                );
+                const { top, left } = calculateOpenStringPosition(stringIndex);
 
                 return (
                     <MainNote

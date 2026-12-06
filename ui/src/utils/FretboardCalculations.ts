@@ -1,127 +1,98 @@
+import { FRETBOARD_LAYOUT, FRET_LABELS, FRET_STYLING } from "../constants/FretboardLayout";
+
 /**
- * Calculates the vertical position (top) for a string on the fretboard
+ * Calculates the vertical centre (top) of a string: the middle of its row
  *
  * @param stringIndex - Zero-based string index (0 = first string)
- * @param numberOfStrings - Total number of strings on the instrument
- * @param offset - Vertical offset percentage to adjust positioning
- * @returns CSS calc string for top position
+ * @returns CSS length for the top position
  *
  * @example
- * calculateStringPosition(0, 6, 6.6)
- * // Returns: "calc(0% + 6.6%)"
- *
- * calculateStringPosition(2, 6, 6.6)
- * // Returns: "calc(33.33% + 6.6%)"
+ * calculateStringPosition(0) // "23px"
+ * calculateStringPosition(2) // "115px"
  */
-export const calculateStringPosition = (
-    stringIndex: number,
-    numberOfStrings: number,
-    offset: number
-): string => {
-    const basePosition = stringIndex * (100 / numberOfStrings);
-    return `calc(${basePosition}% + ${offset}%)`;
+export const calculateStringPosition = (stringIndex: number): string => {
+    return `${(stringIndex + 0.5) * FRETBOARD_LAYOUT.ROW_HEIGHT_PX}px`;
 };
 
 /**
- * Calculates the horizontal position (left) for a fret on the fretboard
+ * Calculates the horizontal centre (left) of a fret: halfway between its two fret bars.
+ *
+ * The fret bars are laid out by flexbox with `space-between`: a spacer of
+ * INITIAL_LEFT_MARGIN_PX, then numberOfFrets bars of 2 * FRET_WIDTH_PX each, the last one at the
+ * board's right edge. Bar k (k = 0 is the spacer) is centred at
+ * margin - barWidth / 2 + k * (100% - margin) / numberOfFrets, so fret n is centred at
+ * margin - barWidth / 2 + (n - 0.5) * (100% - margin) / numberOfFrets.
  *
  * @param fretNo - Fret number (1-based, 1 = first fret)
  * @param numberOfFrets - Total number of frets displayed
- * @returns CSS calc string for left position (centered in fret)
+ * @returns CSS calc string for the left position
  *
  * @example
- * calculateFretPosition(1, 15)
- * // Returns: "calc(0% + 3.33%)" - First fret, centered
- *
- * calculateFretPosition(5, 15)
- * // Returns: "calc(26.67% + 3.33%)" - Fifth fret, centered
+ * calculateFretPosition(1, 15) // "calc(2.5px + (100% - 9.5px) * 0.03333)"
  */
 export const calculateFretPosition = (
     fretNo: number,
     numberOfFrets: number
 ): string => {
-    const fretWidth = 100 / numberOfFrets;
-    const basePosition = fretWidth * (fretNo - 1);
-    const centerOffset = fretWidth / 2;
-    return `calc(${basePosition}% + ${centerOffset}%)`;
+    const margin = FRETBOARD_LAYOUT.INITIAL_LEFT_MARGIN_PX;
+    const barWidth = 2 * FRET_STYLING.FRET_WIDTH_PX;
+    const share = ((fretNo - 0.5) / numberOfFrets).toFixed(5);
+    return `calc(${margin - barWidth / 2}px + (100% - ${margin}px) * ${share})`;
 };
 
 /**
- * Calculates the position for a note on the fretboard grid
- * Combines string and fret positions
+ * Calculates the centre of a note on the fretboard grid: on its string, in its fret
  *
  * @param stringNo - String number (1-based)
  * @param fretNo - Fret number (1-based)
- * @param numberOfStrings - Total number of strings
  * @param numberOfFrets - Total number of frets
- * @param stringOffset - Vertical offset for strings
- * @returns Object with top and left CSS calc strings
- *
- * @example
- * calculateNotePosition(1, 5, 6, 15, 6.6)
- * // Returns: { top: "calc(0% + 1.6%)", left: "calc(26.67% + 3.33%)" }
+ * @returns Object with top and left CSS strings; the element is centred on them
  */
 export const calculateNotePosition = (
     stringNo: number,
     fretNo: number,
-    numberOfStrings: number,
-    numberOfFrets: number,
-    stringOffset: number
+    numberOfFrets: number
 ): { top: string; left: string } => {
-    const stringIndex = stringNo - 1; // Convert to zero-based
-    const noteOffset = stringOffset - 5; // Adjust offset for note positioning
-
-    const top = calculateStringPosition(stringIndex, numberOfStrings, noteOffset);
-    const left = calculateFretPosition(fretNo, numberOfFrets);
-
-    return { top, left };
+    return {
+        top: calculateStringPosition(stringNo - 1),
+        left: calculateFretPosition(fretNo, numberOfFrets),
+    };
 };
 
 /**
- * Calculates position for fret dot markers (fret numbers below the neck)
+ * Calculates the position of a fret number under the board
  *
  * @param fretNo - Fret number (1-based)
  * @param numberOfFrets - Total number of frets
- * @param dotOffset - Vertical offset in pixels below the fretboard
- * @returns Object with top and left CSS strings
+ * @returns Object with top (the circle's top edge) and left (its horizontal centre)
  *
  * @example
- * calculateFretDotPosition(3, 15, 11.6)
- * // Returns: { top: "calc(100% + 11.6px)", left: "calc(13.33% + 3.33%)" }
+ * calculateFretDotPosition(3, 15) // { top: "calc(100% + 12px)", left: "calc(2.5px + (100% - 9.5px) * 0.16667)" }
  */
 export const calculateFretDotPosition = (
     fretNo: number,
-    numberOfFrets: number,
-    dotOffset: number
+    numberOfFrets: number
 ): { top: string; left: string } => {
-    const left = calculateFretPosition(fretNo, numberOfFrets);
-    const top = `calc(100% + ${dotOffset}px)`;
-
-    return { top, left };
+    return {
+        top: `calc(100% + ${FRET_LABELS.FRET_NUMBER_GAP_PX}px)`,
+        left: calculateFretPosition(fretNo, numberOfFrets),
+    };
 };
 
 /**
- * Calculates position for open string note labels (left side of fretboard)
+ * Calculates the position of an open-string label to the left of the board
  *
  * @param stringIndex - Zero-based string index
- * @param numberOfStrings - Total number of strings
- * @param stringOffset - Vertical offset for strings
- * @param leftOffset - Horizontal offset (negative to position left of fretboard)
- * @returns Object with top and left CSS strings
+ * @returns Object with top (the label's vertical centre) and left (its left edge)
  *
  * @example
- * calculateOpenStringPosition(0, 6, 6.6, -2)
- * // Returns: { top: "calc(0% + 1.6%)", left: "-2%" }
+ * calculateOpenStringPosition(0) // { top: "23px", left: "-38px" }
  */
 export const calculateOpenStringPosition = (
-    stringIndex: number,
-    numberOfStrings: number,
-    stringOffset: number,
-    leftOffset: number = -2
+    stringIndex: number
 ): { top: string; left: string } => {
-    const noteOffset = stringOffset - 5;
-    const top = calculateStringPosition(stringIndex, numberOfStrings, noteOffset);
-    const left = `${leftOffset}%`;
-
-    return { top, left };
+    return {
+        top: calculateStringPosition(stringIndex),
+        left: `-${FRET_LABELS.OPEN_STRING_SIZE_PX + FRET_LABELS.OPEN_STRING_GAP_PX}px`,
+    };
 };
