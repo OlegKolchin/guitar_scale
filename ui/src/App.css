@@ -1,5 +1,13 @@
+/* Page column: at least as high as the viewport, the content, then the footer at its bottom */
+.App-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
 .App {
   text-align: center;
+  flex: 1 0 auto;
 }
 
 .App-logo {

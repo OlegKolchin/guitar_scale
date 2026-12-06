@@ -281,7 +281,12 @@ const MusicNote: React.FC<MusicNoteProps> = ({
     const stateColors = NOTE_STATE_COLORS[noteState];
     const noteColor = stateColors.background;
     const noteNameStyle = { color: stateColors.name, fontWeight: 'bold' };
-    const noteScalePositionStyle = { color: stateColors.degree, fontWeight: 'bold' };
+    const noteScalePositionStyle = {
+        color: stateColors.degree,
+        fontWeight: 'bold',
+        fontSize: `${NOTE_DISPLAY.DEGREE_FONT_SIZE_PX}px`,
+        marginLeft: `${NOTE_DISPLAY.DEGREE_GAP_PX}px`,
+    };
 
     const avatarContent = showScalePosition ? (
         <React.Fragment>

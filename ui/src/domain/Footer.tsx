@@ -12,9 +12,10 @@ const Footer: React.FC<FooterProps> = ({ version }) => {
         <Box
             component="footer"
             sx={{
+                // In the page flow, last in the page column (App.css): pushed to the bottom of the
+                // viewport when the content is short, after the content when it is long
                 width: '100%',
-                position: 'fixed',
-                bottom: 0,
+                flexShrink: 0,
                 backgroundColor: '#f0f0f0',
                 padding: '10px 0',
             }}

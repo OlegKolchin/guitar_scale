@@ -53,11 +53,13 @@ function App() {
     const version = '0.5';
 
     return (
-        <div className="App">
-            <LanguageToggle />
-            <BasicMenu />
-            <GuitarFretboard />
-            <CustomizedSwitches />
+        <div className="App-page">
+            <div className="App">
+                <LanguageToggle />
+                <BasicMenu />
+                <GuitarFretboard />
+                <CustomizedSwitches />
+            </div>
             <Footer version={version} />
         </div>
     );

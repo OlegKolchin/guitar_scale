@@ -88,6 +88,12 @@ export const NOTE_DISPLAY = {
     FONT_SIZE_PX: 12,
 
     /**
+     * The degree after the note name is smaller, so "G#5♭" does not read as an octave number
+     */
+    DEGREE_FONT_SIZE_PX: 10,
+    DEGREE_GAP_PX: 1,
+
+    /**
      * Smallest click target around a note. An invisible element of at least this size carries the
      * note's click handlers; the pill sits in its middle.
      */
