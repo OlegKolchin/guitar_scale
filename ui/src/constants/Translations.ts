@@ -218,6 +218,16 @@ export const UI_TRANSLATIONS = {
             ru: 'Аккорды'
         }
     },
+    settings_card: {
+        title: {
+            en: 'Settings',
+            ru: 'Настройки'
+        },
+        subtitle: {
+            en: 'what to show on the fretboard',
+            ru: 'что показывать на грифе'
+        }
+    },
     switches: {
         show_scale_notes: {
             en: 'Show only scale notes',

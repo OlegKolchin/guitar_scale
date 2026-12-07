@@ -14,12 +14,17 @@
  * Top row: the four top buttons centered on the page, the language button at the right edge, both in
  * the flow. The two outer columns share the free space, so the buttons stay centered; when the row
  * gets narrow the language column keeps the width of its button and the buttons wrap in theirs.
+ * At most 1312px wide: the board's 1280px plus the 16px padding on each side, so on wide screens the
+ * language button ends above the board's right edge.
  */
 .App-top-row {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   column-gap: 16px;
   align-items: start;
+  box-sizing: border-box;
+  max-width: 1312px;
+  margin: 0 auto;
   padding: 20px 16px 0;
 }
 
@@ -31,6 +36,19 @@
 .App-top-row-language {
   grid-column: 3;
   justify-self: end;
+}
+
+/*
+ * Cards row under the fretboard: the settings card now, the "From note" card from UI-05. The cards
+ * wrap onto a new line when they do not fit side by side, and keep their own height.
+ */
+.App-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 40px 16px 24px;
 }
 
 .App-logo {

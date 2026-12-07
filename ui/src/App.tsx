@@ -64,7 +64,9 @@ function App() {
                     </div>
                 </div>
                 <GuitarFretboard />
-                <CustomizedSwitches />
+                <div className="App-cards">
+                    <CustomizedSwitches />
+                </div>
             </div>
             <Footer version={version} />
         </div>
