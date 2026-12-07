@@ -17,12 +17,10 @@ const LanguageToggle: React.FC = () => {
             variant="contained"
             startIcon={<LanguageIcon />}
             sx={{
-                position: 'fixed',
-                top: 16,
-                right: 16,
+                // In the flow of the top row, at its right edge (App.css, .App-top-row)
+                height: '44px',
                 minWidth: '80px',
                 fontWeight: 'bold',
-                zIndex: 1000,
                 backgroundColor: '#4169E1',
                 fontFamily: UI_FONT_FAMILY,
                 letterSpacing: '0.5px',

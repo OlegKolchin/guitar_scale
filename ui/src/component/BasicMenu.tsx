@@ -10,7 +10,7 @@ import { MainButton } from '../domain/MainButton';
 import NotePopover from "../domain/NotesPopover";
 import { useDefaultSettings } from "../context/DefaultSettingsContext";
 import PatternPopover from "../domain/PatternPopover";
-import TuningPopover from "../domain/TuningPopover";
+import TuningPopover, { orderTuningNames } from "../domain/TuningPopover";
 import * as Tone from 'tone';
 import { ScaleItem } from '../interface/ScaleItem';
 import { UI_FONT_FAMILY } from '../constants/Typography';
@@ -42,6 +42,10 @@ const MAIN_BUTTON_STYLE = new MainButton(
     '#d1d1d1',
     '5px 5px 10px #a3a3a3, -5px -5px 10px #ffffff'
 );
+
+// Created once: a styled component made during render would remount the buttons on every render,
+// and the anchorEl stored for an open menu would leave the DOM (BL-33)
+const StyledButton = MAIN_BUTTON_STYLE.createStyledButton();
 
 // Reaches the top buttons and, through React context, the buttons inside their portalled menus.
 // Only the button variant is overridden: a theme-wide fontFamily would also drop MUI's letter spacing.
@@ -216,9 +220,8 @@ export default function BasicMenu() {
     // COMPUTED VALUES
     // ------------------------------------------------------------------------
 
-    const tuningsList = savedTunings ? Object.keys(savedTunings) : [];
+    const tuningsList = orderTuningNames(savedTunings);
     const currentTuningName = tuning?.[0]?.tuningName ?? '';
-    const StyledButton = MAIN_BUTTON_STYLE.createStyledButton();
 
     // ------------------------------------------------------------------------
     // RENDER
@@ -231,10 +234,10 @@ export default function BasicMenu() {
                 display: 'flex',
                 justifyContent: 'center',
                 width: '100%',
-                paddingTop: '20px'
             }}
         >
-            <Stack spacing={2} direction="row">
+            {/* The four buttons wrap onto more lines when the row is narrow (BL-44) */}
+            <Stack spacing={2} direction="row" useFlexGap flexWrap="wrap" justifyContent="center">
                 <StyledButton
                     variant="contained"
                     endIcon={<MusicNoteOutlinedIcon color="success" />}

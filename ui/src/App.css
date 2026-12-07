@@ -10,6 +10,29 @@
   flex: 1 0 auto;
 }
 
+/*
+ * Top row: the four top buttons centered on the page, the language button at the right edge, both in
+ * the flow. The two outer columns share the free space, so the buttons stay centered; when the row
+ * gets narrow the language column keeps the width of its button and the buttons wrap in theirs.
+ */
+.App-top-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  column-gap: 16px;
+  align-items: start;
+  padding: 20px 16px 0;
+}
+
+.App-top-row-buttons {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.App-top-row-language {
+  grid-column: 3;
+  justify-self: end;
+}
+
 .App-logo {
   height: 40vmin;
   pointer-events: none;

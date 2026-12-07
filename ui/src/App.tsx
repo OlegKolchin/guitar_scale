@@ -55,8 +55,14 @@ function App() {
     return (
         <div className="App-page">
             <div className="App">
-                <LanguageToggle />
-                <BasicMenu />
+                <div className="App-top-row">
+                    <div className="App-top-row-buttons">
+                        <BasicMenu />
+                    </div>
+                    <div className="App-top-row-language">
+                        <LanguageToggle />
+                    </div>
+                </div>
                 <GuitarFretboard />
                 <CustomizedSwitches />
             </div>

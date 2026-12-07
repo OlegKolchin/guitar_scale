@@ -166,7 +166,7 @@ export const GUITAR_NECK = {
     /**
      * Distance from the top buttons to the board
      */
-    TOP_MARGIN_PX: 100,
+    TOP_MARGIN_PX: 48,
 
     /**
      * Background color (wood texture can be enabled later)

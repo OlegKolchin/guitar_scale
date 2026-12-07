@@ -1,5 +1,6 @@
 import React from 'react';
-import { Popover, Button, styled } from '@mui/material';
+import { TuningItem } from '../interface/TuningItem';
+import { TopMenuPanel, TopMenuItem } from './TopMenuPanel';
 
 interface TuningPopoverProps {
     anchorEl: HTMLElement | null;
@@ -10,57 +11,52 @@ interface TuningPopoverProps {
     tunings: string[]
 }
 
-// const tunings = ['Minor', 'Major', 'Dorian', 'Phrygian', 'Mixolydian', 'Locrian', 'Harmonic Minor', 'Melodic Minor', 'Pentatonic Major', 'Pentatonic Minor', 'Blues'];
+const NOTE_ORDER = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
-const TuningContainer = styled('div')(({ theme }) => ({
-    display: 'flex', // Enable flexbox
-    flexDirection: 'column',
-    padding: '20px',
-    backgroundColor: '#e0e0e0',
-}));
+const pitch = (item: TuningItem): number => item.octave * 12 + NOTE_ORDER.indexOf(item.noteName);
 
-const TuningButton = styled(Button, {
-    shouldForwardProp: (prop) => prop !== 'isSelected',
-})<{ isSelected: boolean }>(({ theme, isSelected }) => ({
-    margin: '5px',
-    backgroundColor: isSelected ? '#199383' : undefined,
-    color: isSelected ? 'white' : undefined,
-    '&:hover': {
-        backgroundColor: isSelected ? '#199383' : theme.palette.grey[300],
-    },
-}));
+/**
+ * Tuning names in menu order, derived from the strings and not from the names (DESIGN.md):
+ * by number of strings, then standard tunings before drop tunings, then from higher to lower pitch.
+ * A drop tuning has a fifth (7 semitones) between its two lowest strings; a standard tuning has a
+ * fourth there. Pitch is compared on the lowest string, then on the highest.
+ */
+export const orderTuningNames = (tunings: { [tuningName: string]: TuningItem[] } | null): string[] => {
+    if (!tunings) {
+        return [];
+    }
+    const key = (name: string) => {
+        // string 1 is the highest string
+        const strings = [...tunings[name]].sort((a, b) => a.stringNo - b.stringNo);
+        const lowest = strings[strings.length - 1];
+        const nextToLowest = strings[strings.length - 2];
+        return {
+            count: strings.length,
+            drop: pitch(nextToLowest) - pitch(lowest) === 7 ? 1 : 0,
+            low: pitch(lowest),
+            high: pitch(strings[0]),
+        };
+    };
+    return Object.keys(tunings).sort((a, b) => {
+        const x = key(a);
+        const y = key(b);
+        return x.count - y.count || x.drop - y.drop || y.low - x.low || y.high - x.high || a.localeCompare(b);
+    });
+};
 
 const TuningPopover: React.FC<TuningPopoverProps> = ({ anchorEl, open, onClose, onTuningSelect, selectedTuning, tunings }) => {
     return (
-        <Popover
-            open={open}
-            anchorEl={anchorEl}
-            onClose={onClose}
-            anchorOrigin={{
-                vertical: 'bottom',
-                horizontal: 'center',
-            }}
-            transformOrigin={{
-                vertical: 'top',
-                horizontal: 'center',
-            }}
-            sx={{
-                marginTop: '100px',
-                marginLeft: '45%',
-            }}
-        >
-            <TuningContainer>
-                {tunings.map((tuning) => (
-                    <TuningButton
-                        key={tuning}
-                        onClick={() => onTuningSelect(tuning)}
-                        isSelected={tuning === selectedTuning}
-                    >
-                        {tuning}
-                    </TuningButton>
-                ))}
-            </TuningContainer>
-        </Popover>
+        <TopMenuPanel anchorEl={anchorEl} open={open} onClose={onClose} columns={2} widthPx={400}>
+            {tunings.map((tuning) => (
+                <TopMenuItem
+                    key={tuning}
+                    onClick={() => onTuningSelect(tuning)}
+                    isSelected={tuning === selectedTuning}
+                >
+                    {tuning}
+                </TopMenuItem>
+            ))}
+        </TopMenuPanel>
     );
 };
 
